@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Meme Caption Lab</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Impact&family=Comic+Neue:wght@700&family=Bebas+Neue&family=Anton&family=Lilita+One&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            animation: fadeIn 1s ease;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff8a00, #e52e71, #9d4edd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(229, 46, 113, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .templates-section, .editor-section {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .templates-section:hover, .editor-section:hover {
+            transform: translateY(-5px);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #ff8a00;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1.5rem;
+        }
+
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .template-item {
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .template-item:hover {
+            transform: scale(1.05);
+            border-color: #ff8a00;
+            box-shadow: 0 0 15px rgba(255, 138, 0, 0.5);
+        }
+
+        .template-item.active {
+            border-color: #e52e71;
+            box-shadow: 0 0 15px rgba(229, 46, 113, 0.5);
+        }
+
+        .template-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .upload-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #ff8a00, #e52e71);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(229, 46, 113, 0.4);
+        }
+
+        .meme-display {
+            position: relative;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            user-select: none;
+        }
+
+        .meme-display img {
+            max-width: 100%;
+            max-height: 500px;
+            display: block;
+        }
+
+        .meme-text {
+            position: absolute;
+            text-align: center;
+            font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+            font-size: 32px;
+            color: white;
+            text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+            padding: 10px;
+            word-wrap: break-word;
+            cursor: move;
+            user-select: none;
+            max-width: 90%;
+        }
+
+        .meme-text.dragging {
+            opacity: 0.8;
+            z-index: 100;
+        }
+
+        .emoji-overlay, .image-overlay {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            max-width: 100px;
+            max-height: 100px;
+        }
+
+        .emoji-overlay {
+            font-size: 40px;
+            text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+        }
+
+        .image-overlay {
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .editor-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .editor-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #ccc;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #ff8a00;
+            box-shadow: 0 0 10px rgba(255, 138, 0, 0.3);
+        }
+
+        .text-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-picker {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .advanced-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .emojis-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+
+        .emoji-btn {
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 6px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .emoji-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #ff8a00, #e52e71);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 5px 15px rgba(229, 46, 113, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .memes-section {
+            margin-top: 40px;
+        }
+
+        .memes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .meme-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .meme-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        .meme-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .meme-card-content {
+            padding: 15px;
+        }
+
+        .meme-card-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #ff8a00;
+        }
+
+        .meme-card-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .meme-card-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn {
+            background: rgba(255, 138, 0, 0.2);
+            color: #ff8a00;
+            border: 1px solid #ff8a00;
+        }
+
+        .delete-btn {
+            background: rgba(229, 46, 113, 0.2);
+            color: #e52e71;
+            border: 1px solid #e52e71;
+        }
+
+        .meme-card-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .edit-btn:hover {
+            background: rgba(255, 138, 0, 0.4);
+        }
+
+        .delete-btn:hover {
+            background: rgba(229, 46, 113, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 138, 0, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 138, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 138, 0, 0); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: linear-gradient(90deg, #ff8a00, #e52e71);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid #ff8a00;
+            color: #ff8a00;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .delete-overlay-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: rgba(229, 46, 113, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 101;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-overlay-btn:hover {
+            background: rgba(229, 46, 113, 1);
+        }
+
+        .text-list {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .text-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            margin-bottom: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .text-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .text-item.active {
+            background: rgba(255, 138, 0, 0.3);
+            border-left: 3px solid #ff8a00;
+        }
+
+        .text-item-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .text-item-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 3px;
+            transition: all 0.2s ease;
+        }
+
+        .text-item-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .text-item-btn.delete:hover {
+            color: #e52e71;
+        }
+
+        .text-item-btn.edit:hover {
+            color: #ff8a00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Meme Caption Lab</h1>
+            <p class="subtitle">Create, edit, and share hilarious memes with advanced features</p>
+        </header>
+
+        <div class="main-content">
+            <div class="templates-section">
+                <h2 class="section-title"><i class="fas fa-images"></i> Meme Templates</h2>
+                <div class="templates-grid" id="templatesGrid">
+                    <!-- Templates will be added by JavaScript -->
+                </div>
+                <input type="file" id="imageUpload" accept="image/*" class="hidden">
+                <button class="upload-btn" id="uploadBtn"><i class="fas fa-upload"></i> Upload Your Image</button>
+                
+                <div style="margin-top: 20px;">
+                    <input type="file" id="overlayImageUpload" accept="image/*" class="hidden">
+                    <button class="upload-btn" id="addOverlayBtn"><i class="fas fa-layer-group"></i> Add Image Overlay</button>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <h2 class="section-title"><i class="fas fa-edit"></i> Meme Editor</h2>
+                
+                <div class="tab-container">
+                    <div class="tab active" data-tab="text">Text</div>
+                    <div class="tab" data-tab="emojis">Emojis</div>
+                    <div class="tab" data-tab="overlays">Overlays</div>
+                </div>
+                
+                <div class="meme-display" id="memeDisplay">
+                    <img id="memeImage" src="" alt="Meme Template" class="hidden">
+                    <!-- Text and overlays will be added here -->
+                </div>
+
+                <div class="tab-content active" id="text-tab">
+                    <div class="control-group">
+                        <label for="textContent">Text Content</label>
+                        <input type="text" id="textContent" placeholder="Enter your text">
+                        <button class="upload-btn" id="addTextBtn" style="margin-top: 10px;">
+                            <i class="fas fa-plus"></i> Add Text
+                        </button>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Manage Text Elements</label>
+                        <div class="text-list" id="textList">
+                            <!-- Text items will be added here -->
+                        </div>
+                    </div>
+
+                    <div class="editor-controls">
+                        <div class="control-group">
+                            <label for="fontFamily">Font Family</label>
+                            <select id="fontFamily">
+                                <option value="Impact">Impact</option>
+                                <option value="'Comic Neue', cursive">Comic Neue</option>
+                                <option value="'Bebas Neue', cursive">Bebas Neue</option>
+                                <option value="'Anton', sans-serif">Anton</option>
+                                <option value="'Lilita One', cursive">Lilita One</option>
+                                <option value="Arial, sans-serif">Arial</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="fontSize">Font Size</label>
+                            <select id="fontSize">
+                                <option value="24">Small</option>
+                                <option value="32" selected>Medium</option>
+                                <option value="40">Large</option>
+                                <option value="48">X-Large</option>
+                                <option value="56">XX-Large</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="editor-controls">
+                        <div class="control-group">
+                            <label for="textColor">Text Color</label>
+                            <div class="text-controls">
+                                <input type="color" id="textColor" class="color-picker" value="#ffffff">
+                                <input type="color" id="textOutline" class="color-picker" value="#000000">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="textAlign">Text Alignment</label>
+                            <select id="textAlign">
+                                <option value="center">Center</option>
+                                <option value="left">Left</option>
+                                <option value="right">Right</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="emojis-tab">
+                    <div class="control-group">
+                        <label>Add Emojis</label>
+                        <div class="emojis-container" id="emojisContainer">
+                            <!-- Emojis will be added by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="overlays-tab">
+                    <div class="control-group">
+                        <label>Image Overlays</label>
+                        <p style="color: #aaa; margin-bottom: 10px;">Upload an image to add as overlay, then drag to position</p>
+                        <input type="file" id="overlayUpload" accept="image/*" class="hidden">
+                        <button class="upload-btn" id="uploadOverlayBtn"><i class="fas fa-plus"></i> Add Image Overlay</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="createMemeBtn">
+                        <i class="fas fa-plus-circle"></i> Create Meme
+                    </button>
+                    <button class="btn btn-secondary" id="updateMemeBtn">
+                        <i class="fas fa-edit"></i> Update Meme
+                    </button>
+                    <button class="btn btn-secondary" id="downloadMemeBtn">
+                        <i class="fas fa-download"></i> Download Meme
+                    </button>
+                    <button class="btn btn-secondary" id="undoBtn">
+                        <i class="fas fa-undo"></i> Undo
+                    </button>
+                    <button class="btn btn-secondary" id="redoBtn">
+                        <i class="fas fa-redo"></i> Redo
+                    </button>
+                    <button class="btn btn-secondary" id="resetMemeBtn">
+                        <i class="fas fa-trash"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="memes-section">
+            <h2 class="section-title"><i class="fas fa-th-large"></i> Your Memes</h2>
+            <div class="memes-grid" id="memesGrid">
+                <!-- Saved memes will be added here -->
+            </div>
+        </div>
+
+        <footer>
+            <p>Advanced Meme Caption Lab &copy; 2023 | Create and share your hilarious memes with advanced features</p>
+        </footer>
+    </div>
+
+    <div class="notification" id="notification">
+        Meme saved successfully!
+    </div>
+
+    <script>
+        // Meme templates
+        const memeTemplates = [
+            { id: 1, name: "Distracted Boyfriend", url: "https://giridharsrinivasan.files.wordpress.com/2019/01/maxresdefault.jpg" },
+            { id: 2, name: "Drake Hotline", url: "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fwallpapers.com%2Fimages%2Fhd%2Fvadivelu-with-spiky-hair-nzfihqdtfmx4rl2q.jpg&f=1&nofb=1&ipt=0415a0fd6597d9229b5a9782922288943f591aa2bf2c3787d7f0c061c20abbdf" },
+            { id: 3, name: "Two Buttons", url: "https://cdn.statically.io/img/mokkapostu.com/wp-content/uploads/2020/06/MEME-20180715-122057-789x1024.jpg" },
+            { id: 4, name: "Change My Mind", url: "https://mokkapostu.com/wp-content/uploads/2020/06/MEME-20190328-073037-789x1024.jpg" },
+            { id: 5, name: "Running Away Balloon", url: "https://mokkapostu.com/wp-content/uploads/2020/06/IMG-20190127-WA0004.jpg "},
+            { id: 6, name: "Left Exit 12", url: "https://tamilmemetemplates.files.wordpress.com/2017/06/server-sundaram-templates-011.jpg" },
+            { id: 7, name: "Buff Doge vs Cheems", url: "https://mokkapostu.com/wp-content/uploads/2020/06/IMG-20190331-WA0080-1024x1024.jpg "},
+            { id: 8, name: "Expanding Brain", url: "https://fasrcanna357.weebly.com/uploads/1/2/5/3/125360213/283500725.jpg" }
+        ];
+
+        // Popular emojis
+        const popularEmojis = ["😂", "❤️", "🤣", "👍", "😭", "🙏", "😘", "🥰", "😍", "😊", "🎉", "😎", "✨", "💕", "🔥", "🥺", "😅", "☺️", "🤦", "🤷", "🙈", "💯", "💖", "🎂", "🏆", "⭐", "💀", "🙌", "😩", "😡"];
+
+        // Saved memes
+        let savedMemes = JSON.parse(localStorage.getItem('savedMemes')) || [];
+
+        // History for undo/redo
+        let history = [];
+        let historyIndex = -1;
+
+        // DOM Elements
+        const templatesGrid = document.getElementById('templatesGrid');
+        const memeDisplay = document.getElementById('memeDisplay');
+        const memeImage = document.getElementById('memeImage');
+        const textContent = document.getElementById('textContent');
+        const addTextBtn = document.getElementById('addTextBtn');
+        const textList = document.getElementById('textList');
+        const fontFamily = document.getElementById('fontFamily');
+        const fontSize = document.getElementById('fontSize');
+        const textColor = document.getElementById('textColor');
+        const textOutline = document.getElementById('textOutline');
+        const textAlign = document.getElementById('textAlign');
+        const createMemeBtn = document.getElementById('createMemeBtn');
+        const updateMemeBtn = document.getElementById('updateMemeBtn');
+        const downloadMemeBtn = document.getElementById('downloadMemeBtn');
+        const undoBtn = document.getElementById('undoBtn');
+        const redoBtn = document.getElementById('redoBtn');
+        const resetMemeBtn = document.getElementById('resetMemeBtn');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const imageUpload = document.getElementById('imageUpload');
+        const uploadOverlayBtn = document.getElementById('uploadOverlayBtn');
+        const overlayUpload = document.getElementById('overlayUpload');
+        const emojisContainer = document.getElementById('emojisContainer');
+        const memesGrid = document.getElementById('memesGrid');
+        const notification = document.getElementById('notification');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Current meme state
+        let currentMeme = {
+            id: null,
+            templateId: null,
+            fontFamily: 'Impact',
+            fontSize: '32',
+            textColor: '#ffffff',
+            textOutline: '#000000',
+            textAlign: 'center',
+            imageUrl: '',
+            elements: [] // For text, emojis, and image overlays
+        };
+
+        // Currently selected text element
+        let selectedTextElement = null;
+
+        // Dragging state
+        let isDragging = false;
+        let dragElement = null;
+        let dragOffset = { x: 0, y: 0 };
+
+        // Initialize the app
+        function init() {
+            renderTemplates();
+            renderEmojis();
+            renderSavedMemes();
+            setupEventListeners();
+            setupTabs();
+            selectTemplate(memeTemplates[0]);
+        }
+
+        // Setup tabs
+        function setupTabs() {
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    tab.classList.add('active');
+                    document.getElementById(`${tab.dataset.tab}-tab`).classList.add('active');
+                });
+            });
+        }
+
+        // Render meme templates
+        function renderTemplates() {
+            templatesGrid.innerHTML = '';
+            memeTemplates.forEach(template => {
+                const templateItem = document.createElement('div');
+                templateItem.className = 'template-item';
+                templateItem.innerHTML = `
+                    <img src="${template.url}" alt="${template.name}">
+                `;
+                templateItem.addEventListener('click', () => selectTemplate(template));
+                templatesGrid.appendChild(templateItem);
+            });
+        }
+
+        // Render emojis
+        function renderEmojis() {
+            emojisContainer.innerHTML = '';
+            popularEmojis.forEach(emoji => {
+                const emojiBtn = document.createElement('button');
+                emojiBtn.className = 'emoji-btn';
+                emojiBtn.textContent = emoji;
+                emojiBtn.addEventListener('click', () => addEmoji(emoji));
+                emojisContainer.appendChild(emojiBtn);
+            });
+        }
+
+        // Select a template
+        function selectTemplate(template) {
+            // Remove active class from all templates
+            document.querySelectorAll('.template-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to selected template
+            const selectedTemplate = Array.from(document.querySelectorAll('.template-item'))
+                .find(item => item.querySelector('img').src === template.url);
+            if (selectedTemplate) {
+                selectedTemplate.classList.add('active');
+            }
+            
+            // Update current meme
+            currentMeme.templateId = template.id;
+            currentMeme.imageUrl = template.url;
+            memeImage.src = template.url;
+            memeImage.classList.remove('hidden');
+            
+            // Reset text
+            textContent.value = '';
+            
+            // Clear all elements
+            clearMemeElements();
+            
+            // Reset current meme ID (creating new meme)
+            currentMeme.id = null;
+            
+            // Reset selected text
+            selectedTextElement = null;
+            
+            // Render text list
+            renderTextList();
+            
+            // Save state to history
+            saveStateToHistory();
+        }
+
+        // Add text element
+        function addTextElement(text, x, y) {
+            const textElement = document.createElement('div');
+            textElement.className = 'meme-text';
+            textElement.textContent = text || 'Your Text Here';
+            textElement.style.left = `${x}%`;
+            textElement.style.top = `${y}%`;
+            textElement.style.transform = 'translate(-50%, -50%)';
+            textElement.style.fontFamily = currentMeme.fontFamily;
+            textElement.style.fontSize = `${currentMeme.fontSize}px`;
+            textElement.style.color = currentMeme.textColor;
+            textElement.style.textAlign = currentMeme.textAlign;
+            textElement.style.textShadow = `2px 2px 0 ${currentMeme.textOutline}, -2px -2px 0 ${currentMeme.textOutline}, 2px -2px 0 ${currentMeme.textOutline}, -2px 2px 0 ${currentMeme.textOutline}`;
+            
+            // Add dragging functionality
+            makeElementDraggable(textElement);
+            
+            // Add click to select functionality
+            textElement.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectTextElement(textElement.id);
+            });
+            
+            // Store element info
+            const elementId = `text-${Date.now()}`;
+            textElement.id = elementId;
+            
+            // Add to current meme elements
+            currentMeme.elements.push({
+                id: elementId,
+                type: 'text',
+                content: text || 'Your Text Here',
+                x: x,
+                y: y,
+                fontFamily: currentMeme.fontFamily,
+                fontSize: currentMeme.fontSize,
+                color: currentMeme.textColor,
+                outline: currentMeme.textOutline,
+                align: currentMeme.textAlign
+            });
+            
+            memeDisplay.appendChild(textElement);
+            
+            // Render text list
+            renderTextList();
+            
+            // Select the new text element
+            selectTextElement(elementId);
+            
+            return textElement;
+        }
+
+        // Select a text element for editing
+        function selectTextElement(elementId) {
+            // Deselect previous element
+            if (selectedTextElement) {
+                const prevElement = document.getElementById(selectedTextElement);
+                if (prevElement) {
+                    prevElement.style.boxShadow = 'none';
+                }
+            }
+            
+            // Select new element
+            selectedTextElement = elementId;
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.style.boxShadow = '0 0 0 2px #ff8a00';
+                
+                // Update form controls with element properties
+                const elementData = currentMeme.elements.find(el => el.id === elementId);
+                if (elementData) {
+                    textContent.value = elementData.content;
+                    fontFamily.value = elementData.fontFamily;
+                    fontSize.value = elementData.fontSize;
+                    textColor.value = elementData.color;
+                    textOutline.value = elementData.outline;
+                    textAlign.value = elementData.align;
+                }
+            }
+            
+            // Update text list
+            renderTextList();
+        }
+
+        // Update selected text element
+        function updateSelectedText() {
+            if (!selectedTextElement) return;
+            
+            const element = document.getElementById(selectedTextElement);
+            const elementIndex = currentMeme.elements.findIndex(el => el.id === selectedTextElement);
+            
+            if (element && elementIndex !== -1) {
+                // Update element in DOM
+                element.textContent = textContent.value || 'Your Text Here';
+                element.style.fontFamily = fontFamily.value;
+                element.style.fontSize = `${fontSize.value}px`;
+                element.style.color = textColor.value;
+                element.style.textAlign = textAlign.value;
+                element.style.textShadow = `2px 2px 0 ${textOutline.value}, -2px -2px 0 ${textOutline.value}, 2px -2px 0 ${textOutline.value}, -2px 2px 0 ${textOutline.value}`;
+                
+                // Update element in current meme
+                currentMeme.elements[elementIndex].content = textContent.value || 'Your Text Here';
+                currentMeme.elements[elementIndex].fontFamily = fontFamily.value;
+                currentMeme.elements[elementIndex].fontSize = fontSize.value;
+                currentMeme.elements[elementIndex].color = textColor.value;
+                currentMeme.elements[elementIndex].outline = textOutline.value;
+                currentMeme.elements[elementIndex].align = textAlign.value;
+                
+                // Update global styles
+                currentMeme.fontFamily = fontFamily.value;
+                currentMeme.fontSize = fontSize.value;
+                currentMeme.textColor = textColor.value;
+                currentMeme.textOutline = textOutline.value;
+                currentMeme.textAlign = textAlign.value;
+                
+                // Render text list
+                renderTextList();
+                
+                // Save state to history
+                saveStateToHistory();
+            }
+        }
+
+        // Delete selected text element
+        function deleteSelectedText() {
+            if (!selectedTextElement) return;
+            
+            // Remove element from DOM
+            const element = document.getElementById(selectedTextElement);
+            if (element) {
+                element.remove();
+            }
+            
+            // Remove from current meme elements
+            currentMeme.elements = currentMeme.elements.filter(el => el.id !== selectedTextElement);
+            
+            // Reset selected text
+            selectedTextElement = null;
+            
+            // Clear form
+            textContent.value = '';
+            
+            // Render text list
+            renderTextList();
+            
+            // Save state to history
+            saveStateToHistory();
+        }
+
+        // Render text list
+        function renderTextList() {
+            textList.innerHTML = '';
+            
+            const textElements = currentMeme.elements.filter(el => el.type === 'text');
+            
+            if (textElements.length === 0) {
+                textList.innerHTML = '<p style="text-align: center; color: #aaa; padding: 10px;">No text elements added</p>';
+                return;
+            }
+            
+            textElements.forEach(element => {
+                const textItem = document.createElement('div');
+                textItem.className = `text-item ${element.id === selectedTextElement ? 'active' : ''}`;
+                textItem.innerHTML = `
+                    <span>${element.content.substring(0, 20)}${element.content.length > 20 ? '...' : ''}</span>
+                    <div class="text-item-actions">
+                        <button class="text-item-btn edit" data-id="${element.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-item-btn delete" data-id="${element.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                textItem.addEventListener('click', (e) => {
+                    if (!e.target.closest('.text-item-actions')) {
+                        selectTextElement(element.id);
+                    }
+                });
+                
+                textList.appendChild(textItem);
+            });
+            
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.text-item-btn.edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const elementId = e.currentTarget.getAttribute('data-id');
+                    selectTextElement(elementId);
+                });
+            });
+            
+            document.querySelectorAll('.text-item-btn.delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const elementId = e.currentTarget.getAttribute('data-id');
+                    if (elementId === selectedTextElement) {
+                        deleteSelectedText();
+                    } else {
+                        // Remove element from DOM
+                        const element = document.getElementById(elementId);
+                        if (element) {
+                            element.remove();
+                        }
+                        
+                        // Remove from current meme elements
+                        currentMeme.elements = currentMeme.elements.filter(el => el.id !== elementId);
+                        
+                        // Render text list
+                        renderTextList();
+                        
+                        // Save state to history
+                        saveStateToHistory();
+                    }
+                });
+            });
+        }
+
+        // Add emoji
+        function addEmoji(emoji) {
+            const emojiElement = document.createElement('div');
+            emojiElement.className = 'emoji-overlay';
+            emojiElement.textContent = emoji;
+            emojiElement.style.left = '50%';
+            emojiElement.style.top = '50%';
+            emojiElement.style.transform = 'translate(-50%, -50%)';
+            
+            // Add dragging functionality
+            makeElementDraggable(emojiElement);
+            
+            // Store element info
+            const elementId = `emoji-${Date.now()}`;
+            emojiElement.id = elementId;
+            
+            // Add to current meme elements
+            currentMeme.elements.push({
+                id: elementId,
+                type: 'emoji',
+                content: emoji,
+                x: 50,
+                y: 50
+            });
+            
+            memeDisplay.appendChild(emojiElement);
+            
+            // Save state to history
+            saveStateToHistory();
+        }
+
+        // Add image overlay
+        function addImageOverlay(imageUrl) {
+            const imageElement = document.createElement('img');
+            imageElement.className = 'image-overlay';
+            imageElement.src = imageUrl;
+            imageElement.style.left = '50%';
+            imageElement.style.top = '50%';
+            imageElement.style.transform = 'translate(-50%, -50%)';
+            imageElement.style.maxWidth = '150px';
+            imageElement.style.maxHeight = '150px';
+            
+            // Add dragging functionality
+            makeElementDraggable(imageElement);
+            
+            // Add delete button
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-overlay-btn';
+            deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteOverlay(elementId);
+            });
+            
+            // Store element info
+            const elementId = `image-${Date.now()}`;
+            imageElement.id = elementId;
+            
+            // Add to current meme elements
+            currentMeme.elements.push({
+                id: elementId,
+                type: 'image',
+                content: imageUrl,
+                x: 50,
+                y: 50,
+                width: 150,
+                height: 150
+            });
+            
+            memeDisplay.appendChild(imageElement);
+            imageElement.appendChild(deleteBtn);
+            
+            // Save state to history
+            saveStateToHistory();
+        }
+
+        // Delete overlay
+        function deleteOverlay(elementId) {
+            // Remove element from DOM
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.remove();
+            }
+            
+            // Remove from current meme elements
+            currentMeme.elements = currentMeme.elements.filter(el => el.id !== elementId);
+            
+            // Save state to history
+            saveStateToHistory();
+        }
+
+        // Make element draggable
+        function makeElementDraggable(element) {
+            element.addEventListener('mousedown', startDrag);
+            element.addEventListener('touchstart', startDragTouch);
+            
+            // Prevent default drag behavior
+            element.addEventListener('dragstart', (e) => {
+                e.preventDefault();
+            });
+        }
+
+        // Start dragging (mouse)
+        function startDrag(e) {
+            isDragging = true;
+            dragElement = e.target;
+            dragElement.classList.add('dragging');
+            
+            const rect = dragElement.getBoundingClientRect();
+            const parentRect = memeDisplay.getBoundingClientRect();
+            
+            dragOffset.x = e.clientX - rect.left;
+            dragOffset.y = e.clientY - rect.top;
+            
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('mouseup', stopDrag);
+        }
+
+        // Start dragging (touch)
+        function startDragTouch(e) {
+            isDragging = true;
+            dragElement = e.target;
+            dragElement.classList.add('dragging');
+            
+            const rect = dragElement.getBoundingClientRect();
+            const parentRect = memeDisplay.getBoundingClientRect();
+            
+            dragOffset.x = e.touches[0].clientX - rect.left;
+            dragOffset.y = e.touches[0].clientY - rect.top;
+            
+            document.addEventListener('touchmove', onDragTouch);
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        // On drag (mouse)
+        function onDrag(e) {
+            if (!isDragging) return;
+            
+            const parentRect = memeDisplay.getBoundingClientRect();
+            const x = e.clientX - parentRect.left - dragOffset.x;
+            const y = e.clientY - parentRect.top - dragOffset.y;
+            
+            // Calculate percentage position
+            const percentX = (x / parentRect.width) * 100;
+            const percentY = (y / parentRect.height) * 100;
+            
+            // Update element position
+            dragElement.style.left = `${percentX}%`;
+            dragElement.style.top = `${percentY}%`;
+            dragElement.style.transform = 'translate(0, 0)';
+            
+            // Update current meme element position
+            const elementId = dragElement.id;
+            const elementIndex = currentMeme.elements.findIndex(el => el.id === elementId);
+            if (elementIndex !== -1) {
+                currentMeme.elements[elementIndex].x = percentX;
+                currentMeme.elements[elementIndex].y = percentY;
+            }
+        }
+
+        // On drag (touch)
+        function onDragTouch(e) {
+            if (!isDragging) return;
+            
+            const parentRect = memeDisplay.getBoundingClientRect();
+            const x = e.touches[0].clientX - parentRect.left - dragOffset.x;
+            const y = e.touches[0].clientY - parentRect.top - dragOffset.y;
+            
+            // Calculate percentage position
+            const percentX = (x / parentRect.width) * 100;
+            const percentY = (y / parentRect.height) * 100;
+            
+            // Update element position
+            dragElement.style.left = `${percentX}%`;
+            dragElement.style.top = `${percentY}%`;
+            dragElement.style.transform = 'translate(0, 0)';
+            
+            // Update current meme element position
+            const elementId = dragElement.id;
+            const elementIndex = currentMeme.elements.findIndex(el => el.id === elementId);
+            if (elementIndex !== -1) {
+                currentMeme.elements[elementIndex].x = percentX;
+                currentMeme.elements[elementIndex].y = percentY;
+            }
+        }
+
+        // Stop dragging
+        function stopDrag() {
+            isDragging = false;
+            if (dragElement) {
+                dragElement.classList.remove('dragging');
+                dragElement = null;
+            }
+            
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('touchmove', onDragTouch);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchend', stopDrag);
+            
+            // Save state to history after dragging
+            saveStateToHistory();
+        }
+
+        // Clear all meme elements
+        function clearMemeElements() {
+            const elements = memeDisplay.querySelectorAll('.meme-text, .emoji-overlay, .image-overlay');
+            elements.forEach(el => el.remove());
+            currentMeme.elements = [];
+            selectedTextElement = null;
+        }
+
+        // Render saved memes
+        function renderSavedMemes() {
+            memesGrid.innerHTML = '';
+            if (savedMemes.length === 0) {
+                memesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #aaa;">No memes saved yet. Create your first meme!</p>';
+                return;
+            }
+            
+            savedMemes.forEach(meme => {
+                const memeCard = document.createElement('div');
+                memeCard.className = 'meme-card';
+                
+                // Get first text element for display
+                const firstText = meme.elements.find(el => el.type === 'text');
+                const displayText = firstText ? firstText.content : 'No Text';
+                
+                memeCard.innerHTML = `
+                    <img src="${meme.imageUrl}" alt="Saved Meme">
+                    <div class="meme-card-content">
+                        <h3 class="meme-card-title">${displayText.substring(0, 20)}${displayText.length > 20 ? '...' : ''}</h3>
+                        <div class="meme-card-actions">
+                            <button class="meme-card-btn edit-btn" data-id="${meme.id}">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="meme-card-btn delete-btn" data-id="${meme.id}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+                memesGrid.appendChild(memeCard);
+            });
+            
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const memeId = e.currentTarget.getAttribute('data-id');
+                    editMeme(memeId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const memeId = e.currentTarget.getAttribute('data-id');
+                    deleteMeme(memeId);
+                });
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Text input events
+            textContent.addEventListener('input', updateSelectedText);
+            addTextBtn.addEventListener('click', () => {
+                addTextElement(textContent.value, 50, 50);
+                textContent.value = '';
+            });
+            
+            // Style events
+            fontFamily.addEventListener('change', updateSelectedText);
+            fontSize.addEventListener('change', updateSelectedText);
+            textColor.addEventListener('input', updateSelectedText);
+            textOutline.addEventListener('input', updateSelectedText);
+            textAlign.addEventListener('change', updateSelectedText);
+            
+            // Button events
+            createMemeBtn.addEventListener('click', saveMeme);
+            updateMemeBtn.addEventListener('click', updateMeme);
+            downloadMemeBtn.addEventListener('click', downloadMeme);
+            undoBtn.addEventListener('click', undo);
+            redoBtn.addEventListener('click', redo);
+            resetMemeBtn.addEventListener('click', resetMeme);
+            
+            // Upload events
+            uploadBtn.addEventListener('click', () => imageUpload.click());
+            imageUpload.addEventListener('change', handleImageUpload);
+            
+            // Overlay events
+            uploadOverlayBtn.addEventListener('click', () => overlayUpload.click());
+            overlayUpload.addEventListener('change', handleOverlayUpload);
+        }
+
+        // Save state to history for undo/redo
+        function saveStateToHistory() {
+            // Remove any future states if we're not at the end of history
+            if (historyIndex < history.length - 1) {
+                history = history.slice(0, historyIndex + 1);
+            }
+            
+            // Add current state to history
+            history.push(JSON.parse(JSON.stringify(currentMeme)));
+            historyIndex = history.length - 1;
+            
+            // Update undo/redo button states
+            updateUndoRedoButtons();
+        }
+
+        // Update undo/redo button states
+        function updateUndoRedoButtons() {
+            undoBtn.disabled = historyIndex <= 0;
+            redoBtn.disabled = historyIndex >= history.length - 1;
+        }
+
+        // Undo action
+        function undo() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                currentMeme = JSON.parse(JSON.stringify(history[historyIndex]));
+                renderMemeFromState();
+                updateUndoRedoButtons();
+            }
+        }
+
+        // Redo action
+        function redo() {
+            if (historyIndex < history.length - 1) {
+                historyIndex++;
+                currentMeme = JSON.parse(JSON.stringify(history[historyIndex]));
+                renderMemeFromState();
+                updateUndoRedoButtons();
+            }
+        }
+
+        // Render meme from state
+        function renderMemeFromState() {
+            // Update UI
+            memeImage.src = currentMeme.imageUrl;
+            memeImage.classList.remove('hidden');
+            
+            // Update form controls
+            fontFamily.value = currentMeme.fontFamily || 'Impact';
+            fontSize.value = currentMeme.fontSize || '32';
+            textColor.value = currentMeme.textColor || '#ffffff';
+            textOutline.value = currentMeme.textOutline || '#000000';
+            textAlign.value = currentMeme.textAlign || 'center';
+            
+            // Clear existing elements
+            clearMemeElements();
+            
+            // Recreate elements
+            currentMeme.elements.forEach(element => {
+                if (element.type === 'text') {
+                    const textElement = addTextElement(element.content, element.x, element.y);
+                    textElement.id = element.id;
+                    
+                    // Apply styles
+                    textElement.style.fontFamily = element.fontFamily;
+                    textElement.style.fontSize = `${element.fontSize}px`;
+                    textElement.style.color = element.color;
+                    textElement.style.textAlign = element.align;
+                    textElement.style.textShadow = `2px 2px 0 ${element.outline}, -2px -2px 0 ${element.outline}, 2px -2px 0 ${element.outline}, -2px 2px 0 ${element.outline}`;
+                } else if (element.type === 'emoji') {
+                    const emojiElement = document.createElement('div');
+                    emojiElement.className = 'emoji-overlay';
+                    emojiElement.textContent = element.content;
+                    emojiElement.style.left = `${element.x}%`;
+                    emojiElement.style.top = `${element.y}%`;
+                    emojiElement.id = element.id;
+                    makeElementDraggable(emojiElement);
+                    memeDisplay.appendChild(emojiElement);
+                } else if (element.type === 'image') {
+                    const imageElement = document.createElement('img');
+                    imageElement.className = 'image-overlay';
+                    imageElement.src = element.content;
+                    imageElement.style.left = `${element.x}%`;
+                    imageElement.style.top = `${element.y}%`;
+                    imageElement.style.maxWidth = `${element.width}px`;
+                    imageElement.style.maxHeight = `${element.height}px`;
+                    imageElement.id = element.id;
+                    makeElementDraggable(imageElement);
+                    
+                    // Add delete button
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'delete-overlay-btn';
+                    deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deleteOverlay(element.id);
+                    });
+                    
+                    memeDisplay.appendChild(imageElement);
+                    imageElement.appendChild(deleteBtn);
+                }
+            });
+            
+            // Reset selected text
+            selectedTextElement = null;
+            textContent.value = '';
+            
+            // Render text list
+            renderTextList();
+        }
+
+        // Save meme
+        function saveMeme() {
+            if (!currentMeme.imageUrl) {
+                showNotification('Please select a template first!');
+                return;
+            }
+            
+            // Generate unique ID
+            currentMeme.id = Date.now().toString();
+            
+            // Add to saved memes
+            savedMemes.push({...currentMeme});
+            
+            // Save to localStorage
+            localStorage.setItem('savedMemes', JSON.stringify(savedMemes));
+            
+            // Render saved memes
+            renderSavedMemes();
+            
+            // Show notification
+            showNotification('Meme saved successfully!');
+            
+            // Reset current meme (for new creation)
+            currentMeme.id = null;
+        }
+
+        // Update meme
+        function updateMeme() {
+            if (!currentMeme.id) {
+                showNotification('No meme selected for editing!');
+                return;
+            }
+            
+            // Find and update the meme
+            const index = savedMemes.findIndex(meme => meme.id === currentMeme.id);
+            if (index !== -1) {
+                savedMemes[index] = {...currentMeme};
+                
+                // Save to localStorage
+                localStorage.setItem('savedMemes', JSON.stringify(savedMemes));
+                
+                // Render saved memes
+                renderSavedMemes();
+                
+                // Show notification
+                showNotification('Meme updated successfully!');
+            }
+        }
+
+        // Edit meme
+        function editMeme(memeId) {
+            const meme = savedMemes.find(m => m.id === memeId);
+            if (meme) {
+                // Set current meme
+                currentMeme = {...meme};
+                
+                // Update UI
+                memeImage.src = meme.imageUrl;
+                memeImage.classList.remove('hidden');
+                
+                // Clear existing elements
+                clearMemeElements();
+                
+                // Recreate elements
+                meme.elements.forEach(element => {
+                    if (element.type === 'text') {
+                        const textElement = addTextElement(element.content, element.x, element.y);
+                        textElement.id = element.id;
+                        
+                        // Apply styles
+                        textElement.style.fontFamily = element.fontFamily;
+                        textElement.style.fontSize = `${element.fontSize}px`;
+                        textElement.style.color = element.color;
+                        textElement.style.textAlign = element.align;
+                        textElement.style.textShadow = `2px 2px 0 ${element.outline}, -2px -2px 0 ${element.outline}, 2px -2px 0 ${element.outline}, -2px 2px 0 ${element.outline}`;
+                    } else if (element.type === 'emoji') {
+                        const emojiElement = document.createElement('div');
+                        emojiElement.className = 'emoji-overlay';
+                        emojiElement.textContent = element.content;
+                        emojiElement.style.left = `${element.x}%`;
+                        emojiElement.style.top = `${element.y}%`;
+                        emojiElement.id = element.id;
+                        makeElementDraggable(emojiElement);
+                        memeDisplay.appendChild(emojiElement);
+                    } else if (element.type === 'image') {
+                        const imageElement = document.createElement('img');
+                        imageElement.className = 'image-overlay';
+                        imageElement.src = element.content;
+                        imageElement.style.left = `${element.x}%`;
+                        imageElement.style.top = `${element.y}%`;
+                        imageElement.style.maxWidth = `${element.width}px`;
+                        imageElement.style.maxHeight = `${element.height}px`;
+                        imageElement.id = element.id;
+                        makeElementDraggable(imageElement);
+                        
+                        // Add delete button
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.className = 'delete-overlay-btn';
+                        deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+                        deleteBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            deleteOverlay(element.id);
+                        });
+                        
+                        memeDisplay.appendChild(imageElement);
+                        imageElement.appendChild(deleteBtn);
+                    }
+                });
+                
+                // Update form controls
+                fontFamily.value = meme.fontFamily || 'Impact';
+                fontSize.value = meme.fontSize || '32';
+                textColor.value = meme.textColor || '#ffffff';
+                textOutline.value = meme.textOutline || '#000000';
+                textAlign.value = meme.textAlign || 'center';
+                
+                // Reset selected text
+                selectedTextElement = null;
+                textContent.value = '';
+                
+                // Reset history
+                history = [JSON.parse(JSON.stringify(currentMeme))];
+                historyIndex = 0;
+                updateUndoRedoButtons();
+                
+                // Render text list
+                renderTextList();
+                
+                // Scroll to editor
+                document.querySelector('.editor-section').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Delete meme
+        function deleteMeme(memeId) {
+            if (confirm('Are you sure you want to delete this meme?')) {
+                savedMemes = savedMemes.filter(meme => meme.id !== memeId);
+                
+                // Save to localStorage
+                localStorage.setItem('savedMemes', JSON.stringify(savedMemes));
+                
+                // Render saved memes
+                renderSavedMemes();
+                
+                // Show notification
+                showNotification('Meme deleted successfully!');
+                
+                // If we're editing the deleted meme, reset the editor
+                if (currentMeme.id === memeId) {
+                    resetMeme();
+                }
+            }
+        }
+
+        // Download meme
+        function downloadMeme() {
+            if (!memeImage.src) {
+                showNotification('Please create a meme first!');
+                return;
+            }
+            
+            // Create a canvas element
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas dimensions to match the image
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.src = memeImage.src;
+            
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                
+                // Draw the image
+                ctx.drawImage(img, 0, 0, img.width, img.height);
+                
+                // Draw all elements
+                currentMeme.elements.forEach(element => {
+                    if (element.type === 'text') {
+                        // Set text properties
+                        ctx.font = `bold ${element.fontSize}px ${element.fontFamily}`;
+                        ctx.textAlign = element.align;
+                        ctx.textBaseline = 'top';
+                        
+                        // Calculate position
+                        const x = (element.x / 100) * img.width;
+                        const y = (element.y / 100) * img.height;
+                        
+                        // Draw text with outline
+                        ctx.strokeStyle = element.outline;
+                        ctx.lineWidth = img.width * 0.004;
+                        ctx.fillStyle = element.color;
+                        
+                        ctx.strokeText(element.content, x, y);
+                        ctx.fillText(element.content, x, y);
+                    } else if (element.type === 'emoji') {
+                        // For emojis, we would need a more complex solution
+                        // This is a simplified version
+                        ctx.font = `40px Arial`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillStyle = 'white';
+                        ctx.strokeStyle = 'black';
+                        ctx.lineWidth = 2;
+                        
+                        const x = (element.x / 100) * img.width;
+                        const y = (element.y / 100) * img.height;
+                        
+                        ctx.strokeText(element.content, x, y);
+                        ctx.fillText(element.content, x, y);
+                    } else if (element.type === 'image') {
+                        // For image overlays, we would need to load the image
+                        // This is a simplified version that doesn't handle image overlays
+                    }
+                });
+                
+                // Create download link
+                const link = document.createElement('a');
+                link.download = 'meme.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                showNotification('Meme downloaded successfully!');
+            };
+        }
+
+        // Reset meme
+        function resetMeme() {
+            currentMeme = {
+                id: null,
+                templateId: null,
+                fontFamily: 'Impact',
+                fontSize: '32',
+                textColor: '#ffffff',
+                textOutline: '#000000',
+                textAlign: 'center',
+                imageUrl: '',
+                elements: []
+            };
+            
+            // Reset UI
+            memeImage.src = '';
+            memeImage.classList.add('hidden');
+            textContent.value = '';
+            fontFamily.value = 'Impact';
+            fontSize.value = '32';
+            textColor.value = '#ffffff';
+            textOutline.value = '#000000';
+            textAlign.value = 'center';
+            
+            // Clear elements
+            clearMemeElements();
+            
+            // Reset selected text
+            selectedTextElement = null;
+            
+            // Render text list
+            renderTextList();
+            
+            // Reset history
+            history = [];
+            historyIndex = -1;
+            updateUndoRedoButtons();
+            
+            // Select first template
+            if (memeTemplates.length > 0) {
+                selectTemplate(memeTemplates[0]);
+            }
+        }
+
+        // Handle image upload
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    // Create a new template from the uploaded image
+                    const newTemplate = {
+                        id: Date.now(),
+                        name: 'Uploaded Image',
+                        url: event.target.result
+                    };
+                    
+                    // Set as current meme
+                    currentMeme.templateId = newTemplate.id;
+                    currentMeme.imageUrl = newTemplate.url;
+                    memeImage.src = newTemplate.url;
+                    memeImage.classList.remove('hidden');
+                    
+                    // Clear elements and add default text
+                    clearMemeElements();
+                    addTextElement('Your Text Here', 50, 50);
+                    
+                    // Reset current meme ID (creating new meme)
+                    currentMeme.id = null;
+                    
+                    // Save state to history
+                    saveStateToHistory();
+                    
+                    showNotification('Image uploaded successfully!');
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // Reset file input
+            e.target.value = '';
+        }
+
+        // Handle overlay upload
+        function handleOverlayUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    addImageOverlay(event.target.result);
+                    showNotification('Image overlay added! Drag to position.');
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // Reset file input
+            e.target.value = '';
+        }
+
+        // Show notification
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
